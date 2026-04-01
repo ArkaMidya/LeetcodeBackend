@@ -19,6 +19,7 @@ const normalizeOrigin = (value) => {
 const allowedOrigins = [
   "http://localhost:5173",
   "https://algoforge-front.vercel.app",
+  "https://www.algoforge-front.vercel.app",
   process.env.FRONTEND_URL,
 ]
   .map(normalizeOrigin)
