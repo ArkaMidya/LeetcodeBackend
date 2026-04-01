@@ -11,16 +11,24 @@ const chatRouter=require("./Routes/chatRouter");
 const videoRouter=require("./Routes/videoRouter")
 const cors = require("cors");
 
+const normalizeOrigin = (value) => {
+  if (!value || typeof value !== "string") return "";
+  return value.replace(/\/$/, "");
+};
+
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://leetcode-frontend-azure-two.vercel.app",
+  "https://algoforge-front.vercel.app",
   process.env.FRONTEND_URL,
-].filter(Boolean);
+]
+  .map(normalizeOrigin)
+  .filter(Boolean);
 
 const corsOptions = {
   origin: (origin, callback) => {
     // Allow non-browser requests and whitelisted browser origins.
-    if (!origin || allowedOrigins.includes(origin)) {
+    const normalizedOrigin = normalizeOrigin(origin);
+    if (!origin || allowedOrigins.includes(normalizedOrigin)) {
       return callback(null, true);
     }
     return callback(new Error("Not allowed by CORS"));
