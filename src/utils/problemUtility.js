@@ -18,6 +18,15 @@ const API_KEYS = [
 
 let index = 0;
 
+const buildJudge0LimitError = () => {
+  const error = new Error(
+    "Judge0 API limit reached for today. Please try again tomorrow."
+  );
+  error.code = "JUDGE0_DAILY_LIMIT";
+  error.status = 429;
+  return error;
+};
+
 const getNextKey = () => {
   const key = API_KEYS[index];
   index = (index + 1) % API_KEYS.length;
@@ -28,6 +37,8 @@ const submitBatch = async (submissions) => {
   if (!API_KEYS.length) {
     throw new Error("No Judge0 API keys found in environment");
   }
+
+  let rateLimitHit = false;
 
   for (let i = 0; i < API_KEYS.length; i++) {
     const key = getNextKey();
@@ -53,12 +64,21 @@ const submitBatch = async (submissions) => {
     } catch (error) {
       const status = error.response?.status;
 
-      if (status === 429 || status === 401) {
+      if (status === 429) {
+        rateLimitHit = true;
+        continue;
+      }
+
+      if (status === 401) {
         continue;
       }
 
       throw error;
     }
+  }
+
+  if (rateLimitHit) {
+    throw buildJudge0LimitError();
   }
 
   throw new Error("All Judge0 API keys failed in submitBatch");
@@ -69,12 +89,13 @@ const submitToken = async (resultToken) => {
     throw new Error("No Judge0 API keys found in environment");
   }
 
+  let rateLimitHit = false;
+
   const waiting = (ms) =>
     new Promise((resolve) => setTimeout(resolve, ms));
 
   for (let k = 0; k < API_KEYS.length; k++) {
     const key = getNextKey();
-    console.log(key);
 
     const fetchData = async () => {
       try {
@@ -96,7 +117,12 @@ const submitToken = async (resultToken) => {
       } catch (error) {
         const status = error.response?.status;
 
-        if (status === 429 || status === 401) {
+        if (status === 429) {
+          rateLimitHit = true;
+          return null;
+        }
+
+        if (status === 401) {
           return null;
         }
 
@@ -120,6 +146,10 @@ const submitToken = async (resultToken) => {
       await waiting(2000);
       attempts--;
     }
+  }
+
+  if (rateLimitHit) {
+    throw buildJudge0LimitError();
   }
 
   throw new Error("All Judge0 API keys failed in submitToken");

@@ -87,6 +87,11 @@ const submitCode = async (req, res) => {
 
     res.status(201).send(submittedResult);
   } catch (err) {
+    if (err.code === "JUDGE0_DAILY_LIMIT") {
+      return res.status(err.status || 429).json({
+        message: err.message,
+      });
+    }
     // console.log(err.message)
     res.status(500).send("Internal Sever Error" + err.message);
   }
@@ -119,6 +124,11 @@ const runCode = async (req, res) => {
     const testResult = await submitToken(resultToken);
     res.status(200).send(testResult);
   } catch (err) {
+    if (err.code === "JUDGE0_DAILY_LIMIT") {
+      return res.status(err.status || 429).json({
+        message: err.message,
+      });
+    }
     res.status(500).send("Internal Server Error: " + err.message);
   }
 };
