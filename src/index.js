@@ -55,7 +55,7 @@ const run = async () => {
     try {
       await redisC();
     } catch (err) {
-      console.log("Redis unavailable: " + err.message);
+      console.log("Redis" );
     }
     console.log("All the server is connected");
     const PORT=process.env.PORT||3000;
