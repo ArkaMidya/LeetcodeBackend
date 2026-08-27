@@ -29,7 +29,11 @@ const corsOptions = {
   origin: (origin, callback) => {
     // Allow non-browser requests and whitelisted browser origins.
     const normalizedOrigin = normalizeOrigin(origin);
-    if (!origin || allowedOrigins.includes(normalizedOrigin)) {
+    const isLocalhostDevOrigin = /^https?:\/\/localhost:\d+$/.test(
+      normalizedOrigin
+    );
+
+    if (!origin || allowedOrigins.includes(normalizedOrigin) || isLocalhostDevOrigin) {
       return callback(null, true);
     }
     return callback(new Error("Not allowed by CORS"));
@@ -47,7 +51,12 @@ app.use("/chat",chatRouter);
 app.use("/video",videoRouter);
 const run = async () => {
   try {
-    await Promise.all([main(), redisC()]);
+    await main();
+    try {
+      await redisC();
+    } catch (err) {
+      console.log("Redis unavailable: " + err.message);
+    }
     console.log("All the server is connected");
     const PORT=process.env.PORT||3000;
     app.listen(PORT, () => {

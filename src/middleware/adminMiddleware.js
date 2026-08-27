@@ -9,7 +9,9 @@ const adminMiddleware = async (req, res,next)=>{
         if(!token) throw new Error ("Token is not present ");
 
         // Redis blocklist
-        const IsBlocked = await redisClient.exists(`token:${token}`);
+        const IsBlocked = redisClient.isReady
+            ? await redisClient.exists(`token:${token}`)
+            : false;
         if(IsBlocked) throw new Error ("Token invalid ");
 
         const payload=jwt.verify(token,process.env.JWT_KEY);

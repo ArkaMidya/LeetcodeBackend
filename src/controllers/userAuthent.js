@@ -6,6 +6,16 @@ const jwt = require("jsonwebtoken");
 const { redisClient } = require("../config/redis.js");
 const Submission = require("../Models/submissions.js");
 
+const getAuthCookieOptions = (req) => {
+  const secure = req.secure || req.headers["x-forwarded-proto"] === "https";
+  return {
+    httpOnly: true,
+    secure,
+    sameSite: secure ? "none" : "lax",
+    maxAge: 60 * 60 * 1000,
+  };
+};
+
 const register = async (req, res) => {
   try {
     // validating
@@ -30,12 +40,7 @@ const register = async (req, res) => {
       role: user.role,
     };
     console.log(result);
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      maxAge: 60 * 60 * 1000,
-    });
+    res.cookie("token", token, getAuthCookieOptions(req));
     res.status(201).json({
       data: result,
       message: "User registered Sucessfully",
@@ -71,12 +76,7 @@ const login = async (req, res) => {
       role: user.role,
     };
     // console.log(result);
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      maxAge: 60 * 60 * 1000,
-    });
+    res.cookie("token", token, getAuthCookieOptions(req));
     res.status(200).json({
       data: result,
       message: "User Logged in Sucessfully",
@@ -91,15 +91,13 @@ const logout = async (req, res) => {
     const { token } = req.cookies;
     const payload = jwt.decode(token);
     // set the value
-    await redisClient.set(`token:${token}`, "blocked");
-    await redisClient.expireAt(`token:${token}`, payload.exp);
+    if (redisClient.isReady) {
+      await redisClient.set(`token:${token}`, "blocked");
+      await redisClient.expireAt(`token:${token}`, payload.exp);
+    }
     // clear the token
     console.log("userLogout succeessfully");
-    res.clearCookie("token", {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-    });
+    res.clearCookie("token", getAuthCookieOptions(req));
     res.status(200).send("Logout Successfully");
   } catch (err) {
     res.status(401).send("Error : " + err);
@@ -121,12 +119,7 @@ const adminRegister = async (req, res) => {
       process.env.JWT_KEY,
       { expiresIn: "1h" },
     );
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      maxAge: 60 * 60 * 1000,
-    });
+    res.cookie("token", token, getAuthCookieOptions(req));
     res.status(201).send("User Registered successfully");
   } catch (err) {
     res.status(400).send("Error : " + err);

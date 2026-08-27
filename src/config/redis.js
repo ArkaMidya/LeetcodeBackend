@@ -4,7 +4,9 @@ const redisClient = redis.createClient({
     password: process.env.REDIS_KEY,
     socket: {
         host: 'redis-12667.c266.us-east-1-3.ec2.cloud.redislabs.com',
-        port: 12667
+        port: 12667,
+        reconnectStrategy: (retries) =>
+            retries >= 3 ? new Error('Redis unavailable') : Math.min(retries * 100, 1000)
     }
 });
 async function redisC() {
