@@ -1,76 +1,93 @@
-🚀 AlgoForge Backend
+# 🚀 AlgoForge Backend
 
+**AlgoForge** is the backend system of a LeetCode-inspired online coding platform. It provides APIs to manage users, coding problems, code submissions, and execution results while integrating external services for code execution, video storage, caching, and AI-powered assistance.
 
-🧠 Overview
+## 🌐 Live API
 
-AlgoForge Backend powers the core functionality of the AlgoForge coding platform.
-It manages users, coding problems, submissions, and integrates with external services for code execution and AI assistance.
+**Backend URL:** https://leetcodebackend-ghpo.onrender.com
 
-🌐 Live API
+> **Note:** The backend is hosted on Render. The first request after a period of inactivity may take some time due to the cold start. Code execution availability also depends on Judge0 API limits.
 
-🔗 Backend URL: https://leetcodebackend-ghpo.onrender.com
+---
 
-⚠️ Notes:
+## ✨ Key Features
 
-Initial request may be slow (Render cold start)
-Code execution may fail if API limits are reached
+### 🔐 1. Authentication & Authorization
+- User registration and login.
+- JWT-based authentication.
+- Secure password hashing.
+- Role-based access control (Admin / User).
 
+### 🧠 2. Problem Management
+- Create and manage coding problems.
+- Store problem descriptions and related information.
+- Admin-based problem management.
 
-✨ Features
-🔐 JWT-based Authentication (Login / Signup)
-🧠 Problem creation & management system
-📤 Code submission & evaluation
-⚡ Judge0 API integration (multi-language execution)
-📊 Submission tracking & history
-🎥 Video solution upload support (Cloudinary)
-🤖 AI-powered coding assistant
-🧩 Redis caching for faster responses
-🛡️ Role-based access (Admin / User)
-🛠️ Tech Stack
-🚀 Node.js
-⚡ Express.js
-🍃 MongoDB + Mongoose
-🔐 JWT Authentication
-☁️ Cloudinary
-🧠 Redis
-🌐 Axios
+### 💻 3. Code Submission & Execution
+- Submit solutions in multiple programming languages.
+- Execute code using the Judge0 API.
+- Evaluate submissions against test cases.
+- Retrieve execution results and submission status.
 
+### 📊 4. Submission Management
+- Track user submissions.
+- Maintain submission history.
+- Store code execution results.
 
+### 🎥 5. Video Solution Support
+- Upload and manage video solutions.
+- Cloudinary integration for cloud-based media storage.
 
-📦 Key Dependencies
-axios
-bcrypt
-cloudinary
-cookie-parser
-cors
-dotenv
-express
-jsonwebtoken
-mongoose
-redis
-validator
+### 🤖 6. AI-Powered Coding Assistant
+- Gemini API integration.
+- AI assistance for coding-related queries.
+- Helps users understand and improve their solutions.
 
+### ⚡ 7. Performance Optimization
+- Redis caching for faster API responses.
+- Axios for communication with external APIs.
 
+---
 
+## 🛠️ Tech Stack
 
-🔐 Environment Variables
+| Technology | Purpose |
+|---|---|
+| Node.js | JavaScript runtime environment |
+| Express.js | Backend framework and REST API development |
+| MongoDB | NoSQL database |
+| Mongoose | MongoDB object modeling |
+| JWT | Authentication and authorization |
+| bcrypt | Password hashing |
+| Judge0 API | Code compilation and execution |
+| Cloudinary | Video and media storage |
+| Redis | Caching and performance optimization |
+| Gemini API | AI-powered coding assistance |
+| Axios | HTTP requests and API communication |
 
-Create a .env file:
+---
 
-PORT=3000
-MONGO_URI=your_mongodb_uri
-JWT_SECRET=your_secret
+## 📦 Key Dependencies
 
-# Cloudinary
-CLOUDINARY_CLOUD_NAME=your_name
-CLOUDINARY_API_KEY=your_key
-CLOUDINARY_API_SECRET=your_secret
+- `express` – Backend framework
+- `mongoose` – Database management
+- `jsonwebtoken` – JWT authentication
+- `bcrypt` – Password hashing
+- `axios` – External API requests
+- `cloudinary` – Media uploads
+- `redis` – Caching
+- `cookie-parser` – Cookie handling
+- `cors` – Cross-origin resource sharing
+- `dotenv` – Environment variable management
+- `validator` – Input validation
 
-# Redis
-REDIS_URL=your_redis_url
+---
 
-# Judge0
-JUDGE0_API_KEY=your_key
+## ⚙️ Getting Started
 
-# AI (Gemini)
-AI_API_KEY=your_key
+Follow these steps to run the backend locally.
+
+### 1. Clone the Repository
+
+```bash
+git clone <YOUR_BACKEND_REPOSITORY_URL>
